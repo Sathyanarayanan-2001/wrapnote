@@ -2,6 +2,14 @@
 
 All notable changes are listed here. Dates are day first. The format follows Keep a Changelog, and versions follow Semantic Versioning.
 
+## [1.5.0] - 06/12/2026
+
+### Added
+- **Works with the Hub.** Ctrl+K opens a command box here and in every connected app. `mom Site visit` starts new minutes titled "Site visit"; a time or an amount goes to Day ledger or Expense ledger.
+- **`?add=<title>` starts new minutes.** From the Hub's own Enter it starts at once. Any other link asks "Start new minutes?" first, so another site cannot create documents.
+- **A one-line status for the Hub** (`suite:v1:status:wrapnote`), such as "2 actions overdue · 3 due in 7 days".
+- An open WrapNote window is reused instead of opening a second one.
+
 ## [1.4.0] - 23/11/2026
 
 ### Fixed

@@ -19,7 +19,8 @@ const CORE = ['safe', 'money', 'dates', 'text', 'csv', 'merge', 'diff', 'latex',
 const core = CORE.map((n) => src(`src/core/${n}.js`)).join('\n');
 const appFiles = readdirSync(join(root, 'src/app')).filter((f) => f.endsWith('.js')).sort();
 const app = appFiles.map((f) => `/* ---- ${f} ---- */\n` + src(`src/app/${f}`)).join('\n');
-const js = `${core}\n(function () {\n'use strict';\n${app}\n})();`;
+// The Hub client (hub repo, src/suite-client.js) is plain script and sets window.Suite.
+const js = `${src('src/suite-client.js')}\n${core}\n(function () {\n'use strict';\n${app}\n})();`;
 
 const fontDir = join(root, 'node_modules/@fontsource/ibm-plex-sans/files');
 const fontFace = (w) => `@font-face{font-family:"IBM Plex Sans";font-style:normal;font-weight:${w};font-display:swap;src:url(data:font/woff2;base64,${readFileSync(join(fontDir, `ibm-plex-sans-latin-${w}-normal.woff2`)).toString('base64')}) format("woff2");}`;
