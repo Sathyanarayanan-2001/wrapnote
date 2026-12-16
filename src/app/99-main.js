@@ -88,6 +88,29 @@ WN.debug = {
   spellMarked: function () { return Spell.currentBad().map(function (b) { return b.word; }); }
 };
 
+/* ---------- Hub (backlog WN-1, WN-3) ---------- */
+// ?add=<title> starts new minutes. Only the Hub's own Enter (a valid one-time token) starts them straight away;
+// any other link asks first, so another site cannot create documents.
+function suiteLaunch(l) {
+  if (l.kind !== 'add' && l.kind !== 'share') return;
+  var title = String(l.text || '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  if (!title) return;
+  var start = function () {
+    var d = MODEL.newDoc('mom', Date.now(), D.localISO());
+    d.title = title;
+    return Store.putDoc(d, '').then(function () { Pages.go('#edit/' + d.id); toast('New minutes: ' + title); });
+  };
+  if (l.trusted) { start().catch(function (e) { logError(e, 'suite.start'); }); return; }
+  confirmDialog('Start new minutes?', 'A link asked to start minutes titled "' + title + '".', 'Start minutes').then(function (ok) { if (ok) start(); });
+}
+function suiteStatus() {
+  if (!window.Suite) return;
+  var a = WN.dashboard.aggregate(Store.metas(), D.localISO()).actions;
+  var line = a.overdue ? a.overdue + ' action' + (a.overdue === 1 ? '' : 's') + ' overdue' : a.open ? a.open + ' open action' + (a.open === 1 ? '' : 's') : 'No open actions';
+  if (a.dueNext7) line += ' · ' + a.dueNext7 + ' due in 7 days';
+  window.Suite.status('wrapnote', { line: line, badge: a.overdue || null, tone: a.overdue ? 'warn' : a.dueNext7 ? 'due' : 'ok', href: '#dash' });
+}
+
 function boot() {
   applyTheme();
   window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
@@ -102,6 +125,7 @@ function boot() {
   }).then(function () {
     Pages.route();
     QuickStart.maybeShow();
+    if (window.Suite) { window.Suite.installPalette(); window.Suite.takeLaunch('wrapnote', suiteLaunch); suiteStatus(); Store.onChange(suiteStatus); }
     Sync.init();
     document.body.classList.add('ready');
   }).catch(function (e) { logError(e, 'boot'); toast('WrapNote could not start: ' + e.message + '. Reload the page.', 'error', 15000); });
